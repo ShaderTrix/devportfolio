@@ -222,7 +222,7 @@ const terminalData = {
   // the elements' own state transitions and the hint's pulse, and leaves them as they were after.
   loading.classList.add("is-done");
   for (const el of root.querySelectorAll<HTMLElement>(".gallery-side, .gallery-top, .gallery-updates, .gallery-hint, .gallery-credits")) {
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, delay: 2800, easing: "ease-out", fill: "backwards" });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 2520, easing: "ease-out", fill: "backwards" });
   }
 
   root.querySelector("[data-gallery-back]")!.addEventListener("click", () => gallery.flyOut());
@@ -491,8 +491,8 @@ const terminalData = {
     font: 400 10.5px/1.4 "JetBrains Mono", monospace; letter-spacing: 0.06em; text-align: right;
     color: rgba(232,227,217,0.32); text-shadow: 0 1px 3px rgba(0,0,0,0.9); pointer-events: none; }
   .gallery-loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; background: #050505;
-    color: var(--accent); font-size: 13px; letter-spacing: 0.15em; transition: opacity 1.8s ease-in-out .3s; }
-  .gallery-loading > * { transition: opacity .3s; }
+    color: var(--accent); font-size: 13px; letter-spacing: 0.15em; transition: opacity 1.62s ease-in-out .27s; }
+  .gallery-loading > * { transition: opacity .27s; }
   .gallery-loading.is-done, .gallery-loading.is-done > * { opacity: 0; pointer-events: none; }
   .gallery-bar { width: min(320px, 70vw); height: 2px; background: var(--accent-dim); }
   .gallery-bar div { width: 0; height: 100%; background: var(--accent); transition: width .2s; }
