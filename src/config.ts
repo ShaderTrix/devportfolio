@@ -907,6 +907,7 @@ export const unlistedProjects = [
       "Opening the menu is two cameras pretending to be one. A stand-in camera takes over exactly where the gameplay camera was and tilts up at the sky. A short fade hides the cut to the sky camera, which rises until the constellations slide into place. The C++ works out how fast the tilt is crossing the screen at the cut and starts the slide at the same speed, so it reads as one move. Closing plays it in reverse.",
       "Unlocking takes a one-second hold on a star. Let go early and the ring drains back. A perk opens up only when a star linked to it is already unlocked, and those rules come from the constellation itself: the code looks at where each link's two ends sit and matches them to the nearest stars. Move a star and its link in the level, and the skill tree follows. When both ends of a link are unlocked, the link lights up, so your build becomes a line drawn across the sky.",
       "There are 5 constellations, 42 perks and 3 ranks per perk, all stored in data tables: names, descriptions, costs and icons. A perk's text or cost can change without touching code, and the timing, zoom and parallax values sit in one data asset, so the feel can be tuned in one place.",
+      "Credits: the 2D art was generated with AI tools. UI particles are drawn with the Niagara UI Renderer plugin by Michal Smoleň.",
     ],
     galleryVideos: [
       {
