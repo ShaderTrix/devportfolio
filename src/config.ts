@@ -885,3 +885,20 @@ export const allProjects = (
     categoryLabel: siteConfig.projectCategories[key].label,
   }))
 );
+
+// Pages that exist at /projects/<slug> but aren't listed anywhere yet (shareable link, write-up still to
+// come). When one is ready, move its entry into projectCategories above.
+export const unlistedProjects = [
+  {
+    slug: "skill-tree-ui",
+    name: "Dynamic SkillTree UI System",
+    tagline: "A constellation-style skill tree for Unreal Engine 5, built in C++.",
+    image: "",
+    description: "",
+    link: "",
+    skills: ["Unreal Engine 5", "C++", "UMG"],
+    longDescription: ["In progress. The full breakdown will be added here soon."],
+    categoryKey: "personal" as ProjectCategoryKey,
+    categoryLabel: siteConfig.projectCategories.personal.label,
+  },
+];
