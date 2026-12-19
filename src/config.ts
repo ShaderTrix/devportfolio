@@ -117,7 +117,6 @@ export const siteConfig = {
   // links to its page; one without an image shows a dim "In progress" in place of the thumbnail. The last
   // one fades out from below.
   latestUpdates: [
-    { title: "Dynamic SkillTree UI System", meta: "Unreal · Nov 2026", status: "wip", image: "" },
     { title: "GPU Dynamic Fur Physics", meta: "Unreal · Up next", status: "wip", image: "" },
     { project: "hybridclr-hot-update", meta: "Nov 2026", status: "done", image: "/gallery/updates/hybridclr.webp" },
     { project: "water-ripples", meta: "Nov 2026", status: "done", image: "/gallery/updates/water-ripples.webp" },
@@ -460,6 +459,94 @@ export const siteConfig = {
             {
               label: "A hierarchy patch on a host hook (rung 3)",
               code: "host.OnModalOpened += (name, root) =>\n{\n    if (name != \"RewardModal\") return;\n    root.transform.Find(\"main/header\").GetComponent<TMP_Text>().text = \"…\";\n    root.transform.Find(\"main/background\").GetComponent<Image>().sprite = hotSprite;\n};",
+            },
+          ],
+        },
+        {
+          slug: "skill-tree-ui",
+          name: "Dynamic SkillTree UI System",
+          tagline: "A skill menu you fly into: every skill is a constellation, every perk is a star.",
+          image: "/projects/skill-tree-poster.webp",
+          detailImage: "",
+          video: "/projects/skill-tree-unlock.mp4",
+          engine: "unreal",
+          description:
+            "A Skyrim-inspired skill tree in UE 5.7. Five constellations sit in a real 3D sky, with a C++ camera rig, custom HLSL for the nebula and stars, and an MVVM interface on top.",
+          link: "",
+          skills: ["Unreal Engine 5", "C++", "HLSL", "UMG / MVVM", "Niagara"],
+          longDescription: [
+            "Skill menus are usually a grid of icons. I wanted mine to be a place. The inspiration is Skyrim's skill menu: you look up, the world drops away, and your skills are constellations. This is my take on it in Unreal Engine 5.7, and it's still in progress.",
+            "The sky isn't a flat widget. The stars, the links between them and the nebula are real objects in the level, seen by one camera, and UMG only draws the interface on top. So zooming into a constellation is an actual camera move, and the nebula, star field and constellations shift against each other with real depth. Perk names are widgets, projected from each star's world position every frame so they stay pinned to it.",
+            "Opening the menu is two cameras pretending to be one. A stand-in camera takes over exactly where the gameplay camera was and tilts up at the sky. A short fade hides the cut to the sky camera, which rises until the constellations slide into place. The C++ works out how fast the tilt is crossing the screen at the cut and starts the slide at the same speed, so it reads as one move. Closing plays it in reverse.",
+            "Unlocking takes a one-second hold on a star. Let go early and the ring drains back. A perk opens up only when a star linked to it is already unlocked, and those rules come from the constellation itself: the code looks at where each link's two ends sit and matches them to the nearest stars. Move a star and its link in the level, and the skill tree follows. When both ends of a link are unlocked, the link lights up, so your build becomes a line drawn across the sky.",
+            "There are 5 constellations, 42 perks and 3 ranks per perk, all stored in data tables: names, descriptions, costs and icons. A perk's text or cost can change without touching code, and the timing, zoom and parallax values sit in one data asset, so the feel can be tuned in one place.",
+            "Credits: the 2D art was generated with AI tools. UI particles are drawn with the Niagara UI Renderer plugin by Michal Smoleň.",
+          ],
+          galleryVideos: [
+            {
+              src: "/projects/skill-tree-transition.mp4",
+              poster: "/projects/skill-tree-transition-poster.webp",
+              caption: "Closing and reopening the menu: two cameras, matched speed, one move.",
+            },
+            {
+              src: "/projects/skill-tree-browse.mp4",
+              poster: "/projects/skill-tree-browse-poster.webp",
+              caption: "Browsing the constellations, then zooming into Vanguard.",
+            },
+            {
+              src: "/projects/skill-tree-path.mp4",
+              poster: "/projects/skill-tree-path-poster.webp",
+              caption: "Unlocking along a branch, then pulling back to see the finished path.",
+            },
+          ],
+          tables: [
+            {
+              title: "How it's built",
+              text: true,
+              head: ["Part", "How it works"],
+              rows: [
+                ["Setup", "A world subsystem finds the menu, the camera rig, the settings and the constellations once, before anything else starts. If a required piece is missing, the whole system stays off instead of half working."],
+                ["State", "One component owns what is selected: the view, the constellation and the star. The constellations and the interface react when it changes, so nothing keeps its own copy."],
+                ["Interface", "A C++ view model feeds the UMG widgets: perk card, rank list, XP bar, level and perk points. The main menu widget is loaded only when the menu is first opened."],
+                ["Camera", "One perspective camera framed by width: you say how many units should fill the screen and it works out the distance. Zoom blends on a log scale, so it feels evenly paced from far to near."],
+                ["Constellation row", "The row loops endlessly. Each constellation takes the shortest way round, and the jump to the other end happens off screen."],
+                ["Star and link looks", "Fade and locked state are sent as Custom Primitive Data, so the stars and links don't need a material instance each."],
+                ["Nebula", "A flow map pushes the texture along the gas in two overlapping phases, so the motion never visibly resets. A soft noise slowly brightens and dims the bright areas."],
+                ["Stars", "Drawn in HLSL with no texture. Locked stars are small and dim. Unlocked ones get a hot core, spikes and a twinkle."],
+                ["Niagara", "Shooting stars and drifting dust in the sky, and a burst inside the UI when a perk unlocks."],
+              ],
+            },
+            {
+              title: "Problems and fixes",
+              text: true,
+              head: ["Problem", "Cause", "Fix"],
+              rows: [
+                ["The star field and the endless row didn't work together", "The row loops forever, but a star field placed in the world has an end", "Split the motion: zoom moves the star plane physically for real parallax, and scrolling only offsets its shader."],
+                ["Perk names from one constellation showed up in others", "Labels are reused from a pool, and the spare ones kept their old text", "Labels the current constellation doesn't need are now collapsed on every refill."],
+                ["The perk card went blank while fading out", "The selection was cleared before the fade had finished", "The card keeps the last perk's text until it's gone."],
+                ["Constellation icons ignored their material", "Material billboards report zero material slots in Unreal", "Count the billboard's own elements instead."],
+                ["The editor crashed around widget animations", "In UE 5.7, UMG can fall back to its older animation player and hit an engine check", "The C++ widgets now opt out of the legacy player."],
+                ["Niagara didn't show up in the UI on Mac", "The Niagara UI Renderer plugin ships for Windows and Android only", "Compiled the plugin for Mac and keep that copy in the project."],
+              ],
+            },
+          ],
+          codeTitle: "The math",
+          codeBlocks: [
+            {
+              label: "Matching the two cameras at the cut",
+              code: "turnRate    = tiltExponent * tiltAngle / tiltTime        // radians per second\nscreenSpeed = turnRate / (2 * tan(gameplayFOV / 2))      // screen widths per second\nslideStart  = screenSpeed * frameWidth * slideTime / slideExponent",
+            },
+            {
+              label: "Nebula flow: two phases, half a cycle apart",
+              code: "float t0 = frac(t + flow.z);          // flow.z = noise, so areas don't reset together\nfloat t1 = frac(t + flow.z + 0.5);\nfloat w  = abs(t0 - 0.5) * 2.0;       // each phase is hidden when it resets\n\nfloat3 a = Texture2DSample(ColTex, ColTexSampler, uv - dir * t0).xyz;\nfloat3 b = Texture2DSample(ColTex, ColTexSampler, uv - dir * t1).xyz;\nfloat3 col = lerp(a, b, w);",
+            },
+            {
+              label: "Evenly paced zoom",
+              code: "distance = (width / 2) / tan(FOV / 2)\nwidth    = exp(lerp(log(fromWidth), log(toWidth), ease))",
+            },
+            {
+              label: "Shortest way round the row",
+              code: "offset = mod(slot - scroll + N / 2, N) - N / 2",
             },
           ],
         },
@@ -885,98 +972,3 @@ export const allProjects = (
     categoryLabel: siteConfig.projectCategories[key].label,
   }))
 );
-
-// Pages that exist at /projects/<slug> but aren't listed anywhere yet (shareable link, write-up still to
-// come). When one is ready, move its entry into projectCategories above.
-export const unlistedProjects = [
-  {
-    slug: "skill-tree-ui",
-    name: "Dynamic SkillTree UI System",
-    tagline: "A skill menu you fly into: every skill is a constellation, every perk is a star.",
-    image: "",
-    detailImage: "/projects/skill-tree-poster.webp",
-    video: "/projects/skill-tree-unlock.mp4",
-    engine: "unreal",
-    description:
-      "A Skyrim-inspired skill tree in UE 5.7. Five constellations sit in a real 3D sky, with a C++ camera rig, custom HLSL for the nebula and stars, and an MVVM interface on top.",
-    link: "",
-    skills: ["Unreal Engine 5", "C++", "HLSL", "UMG / MVVM", "Niagara"],
-    longDescription: [
-      "Skill menus are usually a grid of icons. I wanted mine to be a place. The inspiration is Skyrim's skill menu: you look up, the world drops away, and your skills are constellations. This is my take on it in Unreal Engine 5.7, and it's still in progress.",
-      "The sky isn't a flat widget. The stars, the links between them and the nebula are real objects in the level, seen by one camera, and UMG only draws the interface on top. So zooming into a constellation is an actual camera move, and the nebula, star field and constellations shift against each other with real depth. Perk names are widgets, projected from each star's world position every frame so they stay pinned to it.",
-      "Opening the menu is two cameras pretending to be one. A stand-in camera takes over exactly where the gameplay camera was and tilts up at the sky. A short fade hides the cut to the sky camera, which rises until the constellations slide into place. The C++ works out how fast the tilt is crossing the screen at the cut and starts the slide at the same speed, so it reads as one move. Closing plays it in reverse.",
-      "Unlocking takes a one-second hold on a star. Let go early and the ring drains back. A perk opens up only when a star linked to it is already unlocked, and those rules come from the constellation itself: the code looks at where each link's two ends sit and matches them to the nearest stars. Move a star and its link in the level, and the skill tree follows. When both ends of a link are unlocked, the link lights up, so your build becomes a line drawn across the sky.",
-      "There are 5 constellations, 42 perks and 3 ranks per perk, all stored in data tables: names, descriptions, costs and icons. A perk's text or cost can change without touching code, and the timing, zoom and parallax values sit in one data asset, so the feel can be tuned in one place.",
-      "Credits: the 2D art was generated with AI tools. UI particles are drawn with the Niagara UI Renderer plugin by Michal Smoleň.",
-    ],
-    galleryVideos: [
-      {
-        src: "/projects/skill-tree-transition.mp4",
-        poster: "/projects/skill-tree-transition-poster.webp",
-        caption: "Closing and reopening the menu: two cameras, matched speed, one move.",
-      },
-      {
-        src: "/projects/skill-tree-browse.mp4",
-        poster: "/projects/skill-tree-browse-poster.webp",
-        caption: "Browsing the constellations, then zooming into Vanguard.",
-      },
-      {
-        src: "/projects/skill-tree-path.mp4",
-        poster: "/projects/skill-tree-path-poster.webp",
-        caption: "Unlocking along a branch, then pulling back to see the finished path.",
-      },
-    ],
-    tables: [
-      {
-        title: "How it's built",
-        text: true,
-        head: ["Part", "How it works"],
-        rows: [
-          ["Setup", "A world subsystem finds the menu, the camera rig, the settings and the constellations once, before anything else starts. If a required piece is missing, the whole system stays off instead of half working."],
-          ["State", "One component owns what is selected: the view, the constellation and the star. The constellations and the interface react when it changes, so nothing keeps its own copy."],
-          ["Interface", "A C++ view model feeds the UMG widgets: perk card, rank list, XP bar, level and perk points. The main menu widget is loaded only when the menu is first opened."],
-          ["Camera", "One perspective camera framed by width: you say how many units should fill the screen and it works out the distance. Zoom blends on a log scale, so it feels evenly paced from far to near."],
-          ["Constellation row", "The row loops endlessly. Each constellation takes the shortest way round, and the jump to the other end happens off screen."],
-          ["Star and link looks", "Fade and locked state are sent as Custom Primitive Data, so the stars and links don't need a material instance each."],
-          ["Nebula", "A flow map pushes the texture along the gas in two overlapping phases, so the motion never visibly resets. A soft noise slowly brightens and dims the bright areas."],
-          ["Stars", "Drawn in HLSL with no texture. Locked stars are small and dim. Unlocked ones get a hot core, spikes and a twinkle."],
-          ["Niagara", "Shooting stars and drifting dust in the sky, and a burst inside the UI when a perk unlocks."],
-        ],
-      },
-      {
-        title: "Problems and fixes",
-        text: true,
-        head: ["Problem", "Cause", "Fix"],
-        rows: [
-          ["The star field and the endless row didn't work together", "The row loops forever, but a star field placed in the world has an end", "Split the motion: zoom moves the star plane physically for real parallax, and scrolling only offsets its shader."],
-          ["Perk names from one constellation showed up in others", "Labels are reused from a pool, and the spare ones kept their old text", "Labels the current constellation doesn't need are now collapsed on every refill."],
-          ["The perk card went blank while fading out", "The selection was cleared before the fade had finished", "The card keeps the last perk's text until it's gone."],
-          ["Constellation icons ignored their material", "Material billboards report zero material slots in Unreal", "Count the billboard's own elements instead."],
-          ["The editor crashed around widget animations", "In UE 5.7, UMG can fall back to its older animation player and hit an engine check", "The C++ widgets now opt out of the legacy player."],
-          ["Niagara didn't show up in the UI on Mac", "The Niagara UI Renderer plugin ships for Windows and Android only", "Compiled the plugin for Mac and keep that copy in the project."],
-        ],
-      },
-    ],
-    codeTitle: "The math",
-    codeBlocks: [
-      {
-        label: "Matching the two cameras at the cut",
-        code: "turnRate    = tiltExponent * tiltAngle / tiltTime        // radians per second\nscreenSpeed = turnRate / (2 * tan(gameplayFOV / 2))      // screen widths per second\nslideStart  = screenSpeed * frameWidth * slideTime / slideExponent",
-      },
-      {
-        label: "Nebula flow: two phases, half a cycle apart",
-        code: "float t0 = frac(t + flow.z);          // flow.z = noise, so areas don't reset together\nfloat t1 = frac(t + flow.z + 0.5);\nfloat w  = abs(t0 - 0.5) * 2.0;       // each phase is hidden when it resets\n\nfloat3 a = Texture2DSample(ColTex, ColTexSampler, uv - dir * t0).xyz;\nfloat3 b = Texture2DSample(ColTex, ColTexSampler, uv - dir * t1).xyz;\nfloat3 col = lerp(a, b, w);",
-      },
-      {
-        label: "Evenly paced zoom",
-        code: "distance = (width / 2) / tan(FOV / 2)\nwidth    = exp(lerp(log(fromWidth), log(toWidth), ease))",
-      },
-      {
-        label: "Shortest way round the row",
-        code: "offset = mod(slot - scroll + N / 2, N) - N / 2",
-      },
-    ],
-    categoryKey: "personal" as ProjectCategoryKey,
-    categoryLabel: siteConfig.projectCategories.personal.label,
-  },
-];

@@ -2,10 +2,10 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/editorial.css";
 import { youtubeId } from "../../scripts/youtube-preview";
-import { allProjects, unlistedProjects } from "../../config";
+import { allProjects } from "../../config";
 
 export function getStaticPaths() {
-  return [...allProjects, ...unlistedProjects].map((project) => ({
+  return allProjects.map((project) => ({
     params: { slug: project.slug },
     props: { project },
   }));
