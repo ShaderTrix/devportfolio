@@ -118,6 +118,7 @@ export const siteConfig = {
   // one fades out from below.
   latestUpdates: [
     { title: "GPU Dynamic Fur Physics", meta: "Unreal · Up next", status: "wip", image: "" },
+    { project: "skill-tree-ui", meta: "Dec 2026", status: "done", image: "/gallery/updates/skill-tree.webp" },
     { project: "hybridclr-hot-update", meta: "Nov 2026", status: "done", image: "/gallery/updates/hybridclr.webp" },
     { project: "water-ripples", meta: "Nov 2026", status: "done", image: "/gallery/updates/water-ripples.webp" },
     { project: "sand-trail-system", meta: "Oct 2026", status: "done", image: "/gallery/updates/sand-system.webp" },
